@@ -1,7 +1,8 @@
 import React from "react";
 import { useState } from "react";
+import { ToastContainer, toast } from "react-toastify";
 
-export default function AddBookmark({onAddBookMark}) {
+export default function AddBookmark({ onAddBookMark }) {
   const [bookMark, setBookMark] = useState({
     url: "",
     color: "#3b82f6",
@@ -9,18 +10,77 @@ export default function AddBookmark({onAddBookMark}) {
     username: "",
     password: "",
   });
+
+  const [errorMsg, setErrorMsg] = useState({
+    url: "",
+    category: "",
+    username: "",
+    password: "",
+  });
+
+  const successMsg = () =>
+    toast.success("Wow new bookmark added successfully !");
+
   const handleChange = (e) => {
     setBookMark({
       ...bookMark,
       [e.target.name]: e.target.value,
     });
+
+    // clear error message on input change
+    setErrorMsg({
+      ...errorMsg,
+      [e.target.name]: "",
+    });
   };
 
-    const handleClick = (e) => {
+  function isValidHttpURL(input) {
+    try {
+      // normalize (protocol না থাকলে https যোগ)
+      const url =
+        (input.startsWith("http://") || input.startsWith("https://")) &&
+        new URL(input);
+
+      // protocol validation
+      const allowedProtocols = ["http:", "https:"];
+      return allowedProtocols.includes(url.protocol);
+    } catch {
+      return false;
+    }
+  }
+
+  const isValidPassword = (password) => {
+    if (password.length >= 6) return true;
+    return false;
+  };
+
+  const validateBookMark = () => {
+    const newErrors = {};
+    if (!bookMark.url || !isValidHttpURL(bookMark.url))
+      newErrors.url = "Please enter a valid URL (e.g. https://example.com)";
+    if (!bookMark.category) newErrors.category = "Please select a category";
+    if (!bookMark.username) newErrors.username = "Username is required";
+    if (!bookMark.password || !isValidPassword(bookMark.password))
+      newErrors.password = "Password is required (minimum 6 characters)";
+
+    setErrorMsg(newErrors);
+
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleClick = (e) => {
     e.preventDefault();
-    // console.log("Bookmark added:", bookMark);
-    // Here you can add logic to actually store the bookmark, e.g., send it to a server or update state in a parent component.
+
+    const isValid = validateBookMark();
+    console.log(isValid);
+    if (!isValid) return;
+
+    // Data passing to parent component
     onAddBookMark(bookMark);
+
+    // Show success message
+    successMsg();
+
     // Reset the form after submission
     setBookMark({
       url: "",
@@ -65,6 +125,9 @@ export default function AddBookmark({onAddBookMark}) {
               <span className="text-xs text-neutral-500">
                 Include https:// for best results.
               </span>
+              {errorMsg && (
+                <span className="text-xs text-red-400">{errorMsg.url}</span>
+              )}
             </label>
 
             {/* <!-- Color Picker --> */}
@@ -107,10 +170,18 @@ export default function AddBookmark({onAddBookMark}) {
                 <option className="bg-neutral-900 text-white">
                   Select category
                 </option>
-                <option className="bg-neutral-900 text-white">Social Media</option>
-                <option className="bg-neutral-900 text-white">Development</option>
-                <option className="bg-neutral-900 text-white">Professional</option>
-                <option className="bg-neutral-900 text-white">Search Engine</option>
+                <option className="bg-neutral-900 text-white">
+                  Social Media
+                </option>
+                <option className="bg-neutral-900 text-white">
+                  Development
+                </option>
+                <option className="bg-neutral-900 text-white">
+                  Professional
+                </option>
+                <option className="bg-neutral-900 text-white">
+                  Search Engine
+                </option>
                 <option className="bg-neutral-900 text-white">Streaming</option>
                 <option className="bg-neutral-900 text-white">
                   Productivity
@@ -119,11 +190,18 @@ export default function AddBookmark({onAddBookMark}) {
                   Entertainment
                 </option>
                 <option className="bg-neutral-900 text-white">Shopping</option>
-                <option className="bg-neutral-900 text-white">Social News</option>
+                <option className="bg-neutral-900 text-white">
+                  Social News
+                </option>
               </select>
               <span className="text-xs text-neutral-500">
                 Helps you filter quicker later.
               </span>
+              {errorMsg && (
+                <span className="text-xs text-red-400">
+                  {errorMsg.category}
+                </span>
+              )}
             </label>
           </div>
 
@@ -144,6 +222,11 @@ export default function AddBookmark({onAddBookMark}) {
               <span className="text-xs text-neutral-500">
                 Use workspace or personal handle.
               </span>
+              {errorMsg && (
+                <span className="text-xs text-red-400">
+                  {errorMsg.username}
+                </span>
+              )}
             </label>
 
             {/* <!-- Password Input --> */}
@@ -162,6 +245,11 @@ export default function AddBookmark({onAddBookMark}) {
               <span className="text-xs text-neutral-500">
                 Choose at least 6 characters.
               </span>
+              {errorMsg && (
+                <span className="text-xs text-red-400">
+                  {errorMsg.password}
+                </span>
+              )}
             </label>
           </div>
         </div>
@@ -184,6 +272,7 @@ export default function AddBookmark({onAddBookMark}) {
             >
               Add Bookmark
             </button>
+            <ToastContainer />
           </div>
         </div>
       </form>
