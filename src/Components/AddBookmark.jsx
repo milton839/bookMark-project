@@ -262,6 +262,15 @@ export default function AddBookmark({ onAddBookMark }) {
             <button
               type="reset"
               className="w-full rounded-full border border-neutral-700 px-6 py-3 text-sm font-semibold text-neutral-200 transition hover:border-neutral-500 hover:text-white md:w-auto"
+              onClick={() =>
+                setBookMark({
+                  url: "",
+                  color: "#3b82f6",
+                  category: "",
+                  username: "",
+                  password: "",
+                })
+              }
             >
               Clear
             </button>

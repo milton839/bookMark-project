@@ -5,7 +5,14 @@ export default function Bookmark({ bookmark }) {
   const [passwordVisible, setPasswordVisible] = useState(false);
   const { url, username, password, color, category } = bookmark;
 
-  const rawUserName = username.replace("user_", "");
+  const mainWebsiteName = (url) => {
+        const hostname = new URL(url).hostname;
+        const parts = hostname.split('.')
+        if(parts[0] === 'www'){
+          return parts[1];
+        }
+        return parts[0];
+    }
 
   return (
     <article class="rounded-3xl border border-neutral-800 bg-neutral-900/70 p-6 shadow-2xl shadow-black/30 transition hover:-translate-y-1 hover:border-blue-500/60 hover:shadow-blue-500/20">
@@ -15,10 +22,10 @@ export default function Bookmark({ bookmark }) {
             style={{ backgroundColor: color, color: "white" }}
             class={`flex h-12 w-12 items-center justify-center rounded-2xl border border-neutral-800 text-sm font-semibold uppercase`}
           >
-            {rawUserName.slice(0, 2)}
+            {mainWebsiteName(url).slice(0, 2)}
           </div>
           <div>
-            <h3 class="text-lg font-semibold">{rawUserName}</h3>
+            <h3 class="text-lg font-semibold">{mainWebsiteName(url)}</h3>
             <p class="text-xs uppercase tracking-wide text-neutral-500">
               {category}
             </p>
